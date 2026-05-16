@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vijay Kowshik — Filmmaker · Cinematographer · Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#080808;
+  --paper:#f4f1eb;
+  --gold:#c8a96e;
+  --gold-dim:rgba(200,169,110,0.25);
+  --ash:#777;
+  --white:#fff;
+  --line:rgba(255,255,255,0.09);
+  --line-dark:rgba(0,0,0,0.1);
+  --serif:'Playfair Display',Georgia,serif;
+  --cond:'Barlow Condensed',sans-serif;
+  --body:'Barlow',sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-snap-type:y mandatory;overflow-y:scroll;font-size:16px}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);overflow-x:hidden;cursor:none}
+
+/* ── GRAIN ── */
+body::after{content:'';position:fixed;inset:0;z-index:9990;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");opacity:0.35;mix-blend-mode:overlay}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s var(--ease),height .25s var(--ease),background .2s;mix-blend-mode:difference}
+#cur-r{position:fixed;width:36px;height:36px;border:1px solid rgba(200,169,110,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .14s var(--ease),top .14s var(--ease),width .35s var(--ease),height .35s var(--ease)}
+body.ch #cur{width:5px;height:5px} body.ch #cur-r{width:56px;height:56px;border-color:var(--gold)}
+
+/* ── PROGRESS ── */
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:8000;width:0;transition:width .1s linear}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:7000;padding:1.6rem 3.5rem;display:flex;align-items:center;justify-content:space-between;mix-blend-mode:difference}
+.logo{font-family:var(--cond);font-size:1.5rem;font-weight:700;letter-spacing:0.08em;color:var(--white);text-decoration:none;text-transform:uppercase}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-family:var(--cond);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;transition:color .3s;cursor:none;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .4s var(--ease)}
+.nav-links a:hover,.nav-links a.active{color:var(--white)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.ham{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:none;padding:4px}
+.ham span{display:block;width:22px;height:1px;background:var(--white);transition:all .4s var(--ease)}
+.ham.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+/* ── MOBILE MENU ── */
+.mob-nav{position:fixed;inset:0;z-index:6500;background:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2rem;transform:translateX(100%);transition:transform .6s var(--ease)}
+.mob-nav.open{transform:translateX(0)}
+.mob-nav a{font-family:var(--serif);font-size:2.8rem;font-weight:400;color:var(--paper);text-decoration:none;transition:color .3s;cursor:none}
+.mob-nav a:hover{color:var(--gold)}
+
+/* ── SCROLL SECTIONS ── */
+.panel{height:100vh;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transition:opacity .8s var(--ease)}
+#loader.out{opacity:0;pointer-events:none}
+.ld-title{font-family:var(--serif);font-size:clamp(1.8rem,4vw,3rem);font-weight:400;letter-spacing:-0.02em;color:var(--paper)}
+.ld-title em{font-style:italic;color:var(--gold)}
+.ld-bar-wrap{width:260px;height:1px;background:rgba(255,255,255,.1)}
+.ld-bar{height:1px;background:var(--gold);width:0;transition:width .08s}
+.ld-pct{font-family:var(--cond);font-size:0.65rem;letter-spacing:0.18em;color:var(--ash);text-align:center;margin-top:.5rem}
+
+/* ══════════════════════════ HERO ══════════════════════════ */
+#hero{background:var(--ink)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 65% 35%,#1c1408 0%,var(--ink) 65%)}
+.hero-img{position:absolute;right:0;top:0;width:52%;height:100%;object-fit:cover;object-position:center top;opacity:.28;filter:grayscale(30%)}
+.hero-img-grad{position:absolute;right:0;top:0;width:52%;height:100%;background:linear-gradient(to right,var(--ink) 0%,transparent 40%),linear-gradient(to top,var(--ink) 0%,transparent 30%)}
+.hero-content{position:relative;z-index:2;padding:0 4rem 6rem}
+.hero-eyebrow{font-family:var(--cond);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;opacity:0;transform:translateY(16px);animation:up 1s var(--ease) .6s forwards}
+.hero-title{font-family:var(--serif);font-size:clamp(4.5rem,11vw,13rem);font-weight:700;line-height:.88;letter-spacing:-.03em;opacity:0;transform:translateY(30px);animation:up 1.2s var(--ease) .8s forwards}
+.hero-title span{display:block}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-family:var(--cond);font-size:.75rem;letter-spacing:.14em;color:rgba(244,241,235,.45);margin-top:2rem;text-transform:uppercase;opacity:0;animation:up 1s var(--ease) 1.3s forwards}
+.hero-scroll{position:absolute;bottom:4rem;right:4rem;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.6rem;font-family:var(--cond);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,241,235,.3);opacity:0;animation:up 1s var(--ease) 1.8s forwards}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:pulse-line 2.4s ease-in-out infinite}
+@keyframes pulse-line{0%,100%{opacity:0;transform:scaleY(0);transform-origin:top}50%{opacity:1;transform:scaleY(1)}}
+.hero-tag-float{position:absolute;right:4rem;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:1.2rem;opacity:0;animation:up 1s var(--ease) 2s forwards}
+.hero-tag{font-family:var(--cond);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:.8rem;color:rgba(244,241,235,.5);cursor:none;transition:color .3s}
+.hero-tag:hover{color:var(--gold)}
+.hero-tag::before{content:'';display:block;width:22px;height:1px;background:currentColor}
+
+@keyframes up{to{opacity:1;transform:translateY(0)}}
+
+/* ── SCROLL TEXT TICKER ── */
+.ticker-wrap{width:100%;overflow:hidden;background:#0d0d0d;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.9rem 0;flex-shrink:0}
+.ticker{display:flex;gap:4rem;animation:ticker 22s linear infinite;width:max-content}
+.ticker span{font-family:var(--cond);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,241,235,.25);white-space:nowrap}
+.ticker span.accent{color:var(--gold)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ══════════════════════════ ABOUT PANEL ══════════════════════════ */
+#about-panel{background:#0c0c0c;justify-content:center;align-items:center}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;padding:0 5rem;align-items:center;max-width:1300px;width:100%}
+.about-photo{position:relative;height:clamp(360px,58vh,600px);overflow:hidden}
+.about-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(15%);transform:scale(1.04);transition:transform 1.2s var(--ease)}
+.about-photo:hover img{transform:scale(1)}
+.about-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,12,12,.85) 0%,transparent 50%)}
+.about-photo-label{position:absolute;bottom:1.5rem;left:1.5rem;font-family:var(--cond);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.about-text{}
+.about-label{font-family:var(--cond);font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+.about-name{font-family:var(--serif);font-size:clamp(2.4rem,4vw,4.2rem);font-weight:700;line-height:1;letter-spacing:-.02em;margin-bottom:2rem}
+.about-name em{font-style:italic;color:var(--gold)}
+.about-bio{font-family:var(--body);font-size:1rem;line-height:1.85;color:rgba(244,241,235,.6);margin-bottom:1rem}
+.about-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:2.5rem;border-top:1px solid var(--line);padding-top:2.5rem}
+.stat-val{font-family:var(--serif);font-size:2rem;font-weight:700;color:var(--gold);line-height:1}
+.stat-lbl{font-family:var(--cond);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-top:.3rem}
+
+/* ══════════════════════════ FILMS ══════════════════════════ */
+#films-panel{background:var(--ink);justify-content:flex-start}
+.films-inner{padding:8rem 4rem 4rem;width:100%;max-width:1400px;margin:0 auto}
+.section-eyebrow{font-family:var(--cond);font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+.section-h{font-family:var(--serif);font-size:clamp(2.2rem,4.5vw,5rem);font-weight:700;line-height:1;letter-spacing:-.02em;margin-bottom:3.5rem}
+.section-h em{font-style:italic;color:var(--gold)}
+.film-list{display:flex;flex-direction:column}
+.film-row{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:2.5rem;padding:1.8rem 0;border-bottom:1px solid var(--line);cursor:none;position:relative;overflow:hidden;transition:padding-left .4s var(--ease)}
+.film-row::before{content:'';position:absolute;inset:0;background:rgba(200,169,110,.04);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.film-row:hover::before{transform:scaleX(1)}
+.film-row:hover{padding-left:.8rem}
+.film-num{font-family:var(--cond);font-size:.62rem;letter-spacing:.12em;color:var(--ash)}
+.film-info{}
+.film-title{font-family:var(--serif);font-size:clamp(1.4rem,2.8vw,2.5rem);font-weight:400;letter-spacing:-.01em;transition:color .3s}
+.film-row:hover .film-title{color:var(--gold)}
+.film-role{font-family:var(--cond);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-top:.3rem}
+.film-meta{text-align:right}
+.film-year{font-family:var(--cond);font-size:.65rem;letter-spacing:.1em;color:var(--ash)}
+.film-type{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:.9rem;display:block;margin-top:.2rem}
+.film-hover-img{position:absolute;right:8rem;top:50%;transform:translateY(-50%) scale(.85);width:180px;height:115px;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .4s var(--ease),transform .4s var(--ease);border:1px solid var(--gold-dim)}
+.film-row:hover .film-hover-img{opacity:1;transform:translateY(-50%) scale(1)}
+
+/* ── SHORT FORMAT ── */
+.short-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:3rem}
+.short-card{background:var(--ink);padding:1.8rem;transition:background .3s;cursor:none}
+.short-card:hover{background:#111}
+.short-thumb{height:100px;background:linear-gradient(135deg,#181510,#0e0e0e);margin-bottom:1rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.short-thumb span{font-family:var(--serif);font-style:italic;color:rgba(244,241,235,.12);font-size:1.3rem}
+.short-name{font-family:var(--serif);font-size:.95rem;margin-bottom:.3rem}
+.short-role{font-family:var(--cond);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ash)}
+
+/* ══════════════════════════ HORIZONTAL PHOTOS SCROLLER ══════════════════════════ */
+#photos-panel{background:#090909;justify-content:flex-start;flex-direction:row;overflow:hidden}
+.photos-sticky{position:sticky;left:0;display:flex;flex-direction:column;justify-content:center;padding:0 4rem;min-width:320px;max-width:340px;z-index:2}
+.photos-scroll-track{display:flex;gap:1.5rem;padding:0 2rem;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;height:100%}
+.photos-scroll-track::-webkit-scrollbar{display:none}
+.photo-card{flex-shrink:0;width:clamp(240px,28vw,360px);height:clamp(300px,68vh,540px);position:relative;overflow:hidden;cursor:none;scroll-snap-align:start;border:1px solid var(--line)}
+.photo-card img{width:100%;height:100%;object-fit:cover;filter:grayscale(20%);transition:transform .7s var(--ease),filter .4s}
+.photo-card:hover img{transform:scale(1.07);filter:grayscale(0%)}
+.photo-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.9) 0%,transparent 50%);opacity:0;transition:opacity .4s;display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem}
+.photo-card:hover .photo-card-overlay{opacity:1}
+.photo-card-title{font-family:var(--serif);font-size:1.05rem;font-style:italic;color:var(--paper)}
+.photo-card-cat{font-family:var(--cond);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:.3rem}
+.scroll-hint{font-family:var(--cond);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,241,235,.3);margin-top:2rem;display:flex;align-items:center;gap:.6rem}
+.scroll-hint::after{content:'→';color:var(--gold)}
+
+/* ══════════════════════════ PHOTOBOOK PANEL ══════════════════════════ */
+#book-panel{background:#0e0b07;flex-direction:row;align-items:stretch}
+.book-label-col{display:flex;flex-direction:column;justify-content:center;padding:0 3.5rem;min-width:300px;max-width:320px;background:#0e0b07;border-right:1px solid var(--line);flex-shrink:0;z-index:2}
+.book-track{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;height:100%;align-items:stretch}
+.book-track::-webkit-scrollbar{display:none}
+.book-img-wrap{flex-shrink:0;width:calc(100vh * 0.7);max-width:500px;height:100%;position:relative;scroll-snap-align:start;overflow:hidden;border-right:1px solid var(--line)}
+.book-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--ease)}
+.book-img-wrap:hover img{transform:scale(1.04)}
+.book-num{position:absolute;bottom:1.2rem;left:1.2rem;font-family:var(--cond);font-size:.58rem;letter-spacing:.16em;color:rgba(255,255,255,.3);text-transform:uppercase}
+.fb-btn{background:none;border:1px solid var(--line);color:var(--paper);cursor:none;width:44px;height:44px;font-size:1.4rem;display:inline-flex;align-items:center;justify-content:center;transition:all .3s;font-family:var(--serif)}
+.fb-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.fb-btn:disabled{opacity:.25}
+
+/* ══════════════════════════ PUBLICATIONS ══════════════════════════ */
+#pub-panel{background:#0a0a0a;justify-content:center;align-items:center}
+.pub-inner{padding:0 4rem;max-width:900px;width:100%}
+.pub-card{border:1px solid var(--line);padding:3rem;position:relative;transition:border-color .4s}
+.pub-card:hover{border-color:var(--gold-dim)}
+.pub-journal{font-family:var(--cond);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.pub-title{font-family:var(--serif);font-size:clamp(1.2rem,2.2vw,1.9rem);font-weight:400;line-height:1.35;letter-spacing:-.01em;margin-bottom:1.5rem}
+.pub-abstract{font-family:var(--body);font-size:.95rem;line-height:1.85;color:rgba(244,241,235,.55);margin-bottom:2rem}
+.pub-tags{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem}
+.pub-tag{font-family:var(--cond);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;color:var(--ash)}
+.pub-link{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--cond);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-decoration:none;border:1px solid var(--gold-dim);padding:.7rem 1.6rem;transition:background .3s,color .3s}
+.pub-link:hover{background:var(--gold);color:var(--ink)}
+.pub-year{font-family:var(--cond);font-size:.6rem;letter-spacing:.12em;color:var(--ash);position:absolute;top:3rem;right:3rem}
+
+/* ══════════════════════════ RESUME ══════════════════════════ */
+#resume-panel{background:var(--paper);color:var(--ink);justify-content:flex-start}
+.resume-inner{padding:8rem 4rem 4rem;width:100%;max-width:1200px;margin:0 auto}
+.resume-grid{display:grid;grid-template-columns:280px 1fr;gap:5rem}
+.res-sidebar{border-top:2px solid var(--ink);padding-top:2rem}
+.res-name{font-family:var(--serif);font-size:2.2rem;font-weight:700;line-height:1;letter-spacing:-.02em;margin-bottom:.5rem}
+.res-role{font-family:var(--cond);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#666;margin-bottom:2.5rem}
+.res-block{margin-bottom:2rem}
+.res-block-label{font-family:var(--cond);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#999;margin-bottom:.6rem}
+.res-block p,.res-block a{font-family:var(--body);font-size:.9rem;color:#444;line-height:1.7;text-decoration:none}
+.res-block a:hover{color:var(--ink)}
+.skill-chip{display:inline-block;font-family:var(--cond);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(0,0,0,.15);padding:.25rem .6rem;color:#555;margin:.15rem;transition:all .25s}
+.skill-chip:hover{border-color:var(--ink);color:var(--ink)}
+.dl-btn{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--cond);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);padding:.85rem 2rem;cursor:none;color:var(--ink);text-decoration:none;transition:all .3s;margin-top:2rem}
+.dl-btn:hover{background:var(--ink);color:var(--paper)}
+.res-main{border-top:2px solid var(--ink);padding-top:2rem;overflow-y:auto;max-height:calc(100vh - 15rem)}
+.res-section{margin-bottom:3rem}
+.res-section-title{font-family:var(--cond);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#999;margin-bottom:1.5rem;padding-bottom:.6rem;border-bottom:1px solid rgba(0,0,0,.08)}
+.exp-item{margin-bottom:1.8rem;padding-left:1rem;border-left:2px solid rgba(0,0,0,.08)}
+.exp-date{font-family:var(--cond);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#999;margin-bottom:.3rem}
+.exp-title{font-family:var(--body);font-size:.98rem;font-weight:500;color:var(--ink);margin-bottom:.2rem}
+.exp-company{font-family:var(--body);font-size:.88rem;color:#666;margin-bottom:.6rem}
+.exp-desc{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.exp-desc li{font-family:var(--body);font-size:.88rem;line-height:1.7;color:#555;padding-left:1rem;position:relative}
+.exp-desc li::before{content:'—';position:absolute;left:0;color:#bbb}
+
+/* ══════════════════════════ CONTACT ══════════════════════════ */
+#contact-panel{background:var(--ink);justify-content:center;align-items:center}
+.contact-inner{padding:0 4rem;text-align:center;max-width:700px;width:100%}
+.contact-pre{font-family:var(--cond);font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:1.5rem}
+.contact-h{font-family:var(--serif);font-size:clamp(4rem,10vw,9rem);font-weight:700;line-height:.9;letter-spacing:-.03em;margin-bottom:2rem}
+.contact-h em{font-style:italic;color:var(--gold)}
+.contact-email{display:block;font-family:var(--cond);font-size:clamp(1rem,2.5vw,1.5rem);letter-spacing:.08em;color:var(--paper);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1.5rem;margin-bottom:2.5rem;transition:color .3s,border-color .3s}
+.contact-email:hover{color:var(--gold);border-color:var(--gold)}
+.contact-socials{display:flex;gap:2.5rem;justify-content:center}
+.contact-social{font-family:var(--cond);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(244,241,235,.4);text-decoration:none;transition:color .3s;cursor:none}
+.contact-social:hover{color:var(--gold)}
+.contact-loc{font-family:var(--cond);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin-top:3rem}
+
+/* ── FOOTER ── */
+footer{scroll-snap-align:start;background:#050505;padding:2rem 4rem;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
+.footer-c{font-family:var(--cond);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
+.footer-logo{font-family:var(--cond);font-size:1rem;font-weight:700;letter-spacing:.12em;color:var(--ash)}
+
+/* ── MODAL ── */
+.modal{position:fixed;inset:0;z-index:8500;background:rgba(5,5,5,.97);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+.modal.open{opacity:1;pointer-events:all}
+.modal-box{max-width:880px;width:90%;max-height:85vh;overflow-y:auto;background:#0e0e0e;border:1px solid var(--line);padding:4rem;position:relative}
+.modal-close{position:absolute;top:2rem;right:2rem;background:none;border:none;color:var(--paper);cursor:none;font-family:var(--cond);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.45;transition:opacity .3s}
+.modal-close:hover{opacity:1}
+.modal-ey{font-family:var(--cond);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.modal-title{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,3rem);font-weight:700;letter-spacing:-.02em;margin-bottom:.5rem}
+.modal-sub{font-family:var(--serif);font-style:italic;color:var(--ash);font-size:.95rem;margin-bottom:2rem}
+.modal-img{width:100%;height:260px;object-fit:cover;margin-bottom:2rem;border:1px solid var(--line)}
+.modal-body{font-family:var(--body);font-size:1rem;line-height:1.85;color:rgba(244,241,235,.7);margin-bottom:2rem}
+.modal-body p+p{margin-top:1rem}
+.modal-roles{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:2rem}
+.modal-role{font-family:var(--cond);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:.3rem .7rem;color:var(--ash)}
+.modal-yt{display:none;align-items:center;gap:.75rem;font-family:var(--cond);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--gold-dim);padding:.85rem 2rem;color:var(--gold);text-decoration:none;transition:background .3s,color .3s;cursor:none}
+.modal-yt:hover{background:var(--gold);color:var(--ink)}
+
+/* ── LIGHTBOX ── */
+.lb{position:fixed;inset:0;z-index:9000;background:rgba(4,4,4,.98);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.lb.open{opacity:1;pointer-events:all}
+.lb img{max-width:80vw;max-height:75vh;object-fit:contain}
+.lb-close{position:absolute;top:2rem;right:2rem;background:none;border:none;color:var(--paper);cursor:none;font-family:var(--cond);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.4}
+.lb-close:hover{opacity:1}
+.lb-cap{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);text-align:center}
+.lb-cap-title{font-family:var(--serif);font-style:italic;font-size:.95rem;color:rgba(244,241,235,.55)}
+.lb-cap-sub{font-family:var(--cond);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-top:.3rem}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--paper);cursor:none;font-size:2.5rem;opacity:.25;transition:opacity .3s;font-family:var(--serif)}
+.lb-nav:hover{opacity:1}
+.lb-prev{left:2rem}.lb-next{right:2rem}
+
+/* ── FADE-IN ON SCROLL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:1.2rem 2rem}
+  .nav-links{display:none}
+  .ham{display:flex}
+  .hero-content{padding:0 2rem 5rem}
+  .hero-tag-float{display:none}
+  .about-grid{grid-template-columns:1fr;gap:2.5rem;padding:0 2rem}
+  .about-photo{height:55vw}
+  .about-stats{grid-template-columns:repeat(2,1fr)}
+  .films-inner{padding:7rem 2rem 3rem}
+  .short-grid{grid-template-columns:1fr}
+  #photos-panel{flex-direction:column}
+  .photos-sticky{min-width:unset;max-width:unset;padding:4rem 2rem 1rem}
+  .photos-scroll-track{height:50vh}
+  .photo-card{width:clamp(200px,70vw,300px);height:clamp(240px,45vh,400px)}
+  .book-label-col{min-width:unset;max-width:unset;padding:3rem 2rem 1rem;border-right:none;border-bottom:1px solid var(--line);min-height:auto}
+  #book-panel{flex-direction:column}
+  .book-track{height:60vh}
+  .book-img-wrap{width:clamp(200px,72vw,320px);height:100%}
+  .pub-inner{padding:0 2rem}
+  .pub-card{padding:2rem}
+  .resume-inner{padding:6rem 2rem 3rem}
+  .resume-grid{grid-template-columns:1fr;gap:2rem}
+  .res-main{max-height:none;overflow-y:visible}
+  .contact-inner{padding:0 2rem}
+  footer{padding:1.5rem 2rem}
+  .modal-box{padding:2.5rem}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+<div id="prog"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-title">Vijay <em>Kowshik</em></div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="ld-bar"></div></div>
+  <div class="ld-pct" id="ld-pct">0%</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="logo">VK</a>
+  <ul class="nav-links">
+    <li><a href="#films-panel" data-target="films-panel">Films</a></li>
+    <li><a href="#photos-panel" data-target="photos-panel">Photographs</a></li>
+    <li><a href="#book-panel" data-target="book-panel">Photobook</a></li>
+    <li><a href="#pub-panel" data-target="pub-panel">Publications</a></li>
+    <li><a href="#resume-panel" data-target="resume-panel">Résumé</a></li>
+    <li><a href="#about-panel" data-target="about-panel">About</a></li>
+    <li><a href="#contact-panel" data-target="contact-panel">Contact</a></li>
+  </ul>
+  <button class="ham" id="ham" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mob-nav" id="mob-nav">
+  <a href="#films-panel" onclick="closeMob()">Films</a>
+  <a href="#photos-panel" onclick="closeMob()">Photographs</a>
+  <a href="#book-panel" onclick="closeMob()">Photobook</a>
+  <a href="#pub-panel" onclick="closeMob()">Publications</a>
+  <a href="#resume-panel" onclick="closeMob()">Résumé</a>
+  <a href="#about-panel" onclick="closeMob()">About</a>
+  <a href="#contact-panel" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="panel" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Filmmaker · Cinematographer · Editor</div>
+    <h1 class="hero-title"><span>Vijay</span><span><em>Kowshik</em></span></h1>
+    <p class="hero-sub">Chennai, Tamil Nadu · Est. 2001 · Available for Collaboration</p>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+  <div class="hero-tag-float">
+    <div class="hero-tag">Spilaio · 2025</div>
+    <div class="hero-tag">Casa Sereno · 2025</div>
+    <div class="hero-tag">Nocturne · 2025</div>
+    <div class="hero-tag">The Three Dot · 2025</div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker">
+      <span>Filmmaker</span><span class="accent">·</span>
+      <span>Cinematographer</span><span class="accent">·</span>
+      <span>Editor</span><span class="accent">·</span>
+      <span>Color Grading</span><span class="accent">·</span>
+      <span>Visual Storytelling</span><span class="accent">·</span>
+      <span>Architectural Film</span><span class="accent">·</span>
+      <span>Street Photography</span><span class="accent">·</span>
+      <span>Sound Design</span><span class="accent">·</span>
+      <span>Filmmaker</span><span class="accent">·</span>
+      <span>Cinematographer</span><span class="accent">·</span>
+      <span>Editor</span><span class="accent">·</span>
+      <span>Color Grading</span><span class="accent">·</span>
+      <span>Visual Storytelling</span><span class="accent">·</span>
+      <span>Architectural Film</span><span class="accent">·</span>
+      <span>Street Photography</span><span class="accent">·</span>
+      <span>Sound Design</span><span class="accent">·</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<section class="panel" id="about-panel">
+  <div class="about-grid">
+    <div class="about-photo reveal">
+      <img src="https://res.cloudinary.com/dasy2fbne/image/upload/v1778942471/PHOTOGRAPH_VIJAY_KOWSHIK_yl02xk.jpg" alt="Vijay Kowshik">
+      <div class="about-photo-label">Vijay Kowshik · Chennai</div>
+    </div>
+    <div class="about-text">
+      <div class="about-label reveal">About</div>
+      <h2 class="about-name reveal reveal-d1">Vijay<br><em>Kowshik</em></h2>
+      <p class="about-bio reveal reveal-d2">A visual practitioner whose work moves between cinematic storytelling, architectural branding, and documentary-oriented street photography. Trained first in Information Technology, then in Cinematography at Loyola College, Chennai.</p>
+      <p class="about-bio reveal reveal-d2">My practice lives at the edge of disciplines — in the gap between how spaces are built and how they are seen; between what a city looks like and what it means to move through it.</p>
+      <p class="about-bio reveal reveal-d2">I am interested in the ethics of visual attention: what we frame, what we exclude, and what that reveals about perception, power, and place.</p>
+      <div class="about-stats reveal reveal-d3">
+        <div><div class="stat-val">4+</div><div class="stat-lbl">Films Directed</div></div>
+        <div><div class="stat-val">100+</div><div class="stat-lbl">Videos Produced</div></div>
+        <div><div class="stat-val">3</div><div class="stat-lbl">Arch Films</div></div>
+        <div><div class="stat-val">2</div><div class="stat-lbl">Years Active</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FILMS ═══════════════ -->
+<section class="panel" id="films-panel">
+  <div class="films-inner">
+    <div class="section-eyebrow reveal">Motion &amp; Emotion</div>
+    <h2 class="section-h reveal reveal-d1">Editing, Cinematography<br><em>&amp; Direction</em></h2>
+    <div class="film-list">
+      <div class="film-row reveal reveal-d1" onclick="openModal(0)">
+        <span class="film-num">01</span>
+        <div class="film-info">
+          <div class="film-title">Spilaio</div>
+          <div class="film-role">Direction · Cinematography · Editing · Color Grade</div>
+        </div>
+        <div class="film-meta">
+          <div class="film-year">2025</div>
+          <span class="film-type">Architectural Film</span>
+        </div>
+        <img class="film-hover-img" src="https://iili.io/fGMpciB.jpg" alt="Spilaio">
+      </div>
+      <div class="film-row reveal reveal-d2" onclick="openModal(1)">
+        <span class="film-num">02</span>
+        <div class="film-info">
+          <div class="film-title">Casa Sereno</div>
+          <div class="film-role">Editing · Cinematography · Direction · Post Production</div>
+        </div>
+        <div class="film-meta">
+          <div class="film-year">2025</div>
+          <span class="film-type">Architectural Film</span>
+        </div>
+        <img class="film-hover-img" src="https://iili.io/fGMpaVV.jpg" alt="Casa Sereno">
+      </div>
+      <div class="film-row reveal reveal-d3" onclick="openModal(2)">
+        <span class="film-num">03</span>
+        <div class="film-info">
+          <div class="film-title">Casa Sereno — Nocturne</div>
+          <div class="film-role">Direction · Cinematography · Editing &amp; SFX</div>
+        </div>
+        <div class="film-meta">
+          <div class="film-year">2025</div>
+          <span class="film-type">Short Film</span>
+        </div>
+        <img class="film-hover-img" src="https://iili.io/fGMpYoQ.jpg" alt="Nocturne">
+      </div>
+      <div class="film-row reveal" style="transition-delay:.4s" onclick="openModal(3)">
+        <span class="film-num">04</span>
+        <div class="film-info">
+          <div class="film-title">The Three Dot</div>
+          <div class="film-role">Writer · Cinematographer · Editor · Graphic Designer</div>
+        </div>
+        <div class="film-meta">
+          <div class="film-year">2025</div>
+          <span class="film-type">Diploma Film</span>
+        </div>
+        <img class="film-hover-img" src="https://iili.io/fGMyJsV.jpg" alt="The Three Dot">
+      </div>
+    </div>
+    <div class="short-grid reveal" style="transition-delay:.5s">
+      <div class="short-card">
+        <div class="short-thumb"><span>Space &amp; Poetic</span></div>
+        <div class="short-name">Space &amp; Poetic</div>
+        <div class="short-role">Cinematography / Editing / Grade</div>
+      </div>
+      <div class="short-card">
+        <div class="short-thumb"><span>Textures</span></div>
+        <div class="short-name">Textures</div>
+        <div class="short-role">Cinematography / Editing / Grade</div>
+      </div>
+      <div class="short-card">
+        <div class="short-thumb"><span>The Atelier</span></div>
+        <div class="short-name">The Atelier</div>
+        <div class="short-role">Cinematography / Editing / Grade</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PHOTOGRAPHS ═══════════════ -->
+<section class="panel" id="photos-panel" style="flex-direction:row;align-items:stretch">
+  <div class="photos-sticky" style="display:flex;flex-direction:column;justify-content:center;padding:0 3.5rem;min-width:300px;background:#090909;z-index:2;border-right:1px solid var(--line)">
+    <div class="section-eyebrow" style="margin-bottom:1rem">Photography</div>
+    <h2 class="section-h" style="font-size:clamp(1.8rem,3vw,3.2rem);margin-bottom:1rem">Through<br>the <em>Lens</em></h2>
+    <p style="font-family:var(--body);font-size:.88rem;line-height:1.8;color:rgba(244,241,235,.4);margin-bottom:1.5rem">17 works spanning street, portrait &amp; architectural photography.</p>
+    <div class="scroll-hint">Scroll right</div>
+  </div>
+  <div class="photos-scroll-track" id="photo-track"></div>
+</section>
+
+<!-- ═══════════════ PHOTOBOOK ═══════════════ -->
+<section class="panel" id="book-panel" style="flex-direction:row;align-items:stretch;justify-content:flex-start">
+  <!-- Fixed left label -->
+  <div class="book-label-col">
+    <div class="section-eyebrow" style="margin-bottom:1rem">Photobook</div>
+    <h2 class="section-h" style="font-size:clamp(1.8rem,2.8vw,3rem);margin-bottom:1rem">They Painted<br><em>Their Faces</em></h2>
+    <p style="font-family:var(--body);font-size:.85rem;line-height:1.8;color:rgba(244,241,235,.38);margin-bottom:2rem">A visual essay in sixteen frames.</p>
+    <div id="book-counter" style="font-family:var(--cond);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)">01 / 16</div>
+    <div style="margin-top:1.5rem;display:flex;gap:.8rem">
+      <button class="fb-btn" id="book-prev" onclick="bookNav(-1)" disabled>‹</button>
+      <button class="fb-btn" id="book-next" onclick="bookNav(1)">›</button>
+    </div>
+    <div class="scroll-hint" style="margin-top:2rem">Scroll right</div>
+  </div>
+  <!-- Scrollable images left→right -->
+  <div class="book-track" id="book-track"></div>
+</section>
+
+<!-- ═══════════════ PUBLICATIONS ═══════════════ -->
+<section class="panel" id="pub-panel">
+  <div class="pub-inner">
+    <div class="section-eyebrow reveal" style="margin-bottom:1rem">Academic · PhilArchive</div>
+    <h2 class="section-h reveal reveal-d1" style="margin-bottom:2.5rem">Published<br><em>Works</em></h2>
+    <div class="pub-card reveal reveal-d2">
+      <div class="pub-year">2026</div>
+      <div class="pub-journal">PhilArchive · Metaphysics &amp; Philosophy of Physics</div>
+      <h3 class="pub-title">From Unity to Dissolution: A Structural Convergence Between Mainländer's Metaphysics and Thermodynamic Entropy</h3>
+      <p class="pub-abstract">Examines the structural parallel between Philipp Mainländer's metaphysics of self-negation and thermodynamic entropy — drawing on Carnot, Boltzmann, and Schrödinger to argue that two disciplines arrive at analogous descriptions of reality while diverging fundamentally on causation, teleology, and ontological endpoint.</p>
+      <div class="pub-tags">
+        <span class="pub-tag">Metaphysics</span>
+        <span class="pub-tag">Thermodynamics</span>
+        <span class="pub-tag">Philosophy of Physics</span>
+        <span class="pub-tag">Mainländer</span>
+      </div>
+      <a href="https://philarchive.org/rec/VPFUTS" target="_blank" class="pub-link">View on PhilArchive ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ RÉSUMÉ ═══════════════ -->
+<section class="panel" id="resume-panel">
+  <div class="resume-inner">
+    <div class="resume-grid">
+      <aside class="res-sidebar">
+        <div class="res-name">Vijay Kowshik</div>
+        <div class="res-role">Visual Practitioner · Cinematographer</div>
+        <div class="res-block">
+          <div class="res-block-label">Location</div>
+          <p>Chennai, Tamil Nadu, India — 603313</p>
+        </div>
+        <div class="res-block">
+          <div class="res-block-label">Contact</div>
+          <p><a href="mailto:vijaykowshik3@gmail.com">vijaykowshik3@gmail.com</a></p>
+          <p><a href="tel:+917339677092">+91 73396 77092</a></p>
+        </div>
+        <div class="res-block">
+          <div class="res-block-label">Languages</div>
+          <p>English — Full Professional</p>
+          <p>Tamil — Native / Bilingual</p>
+        </div>
+        <div class="res-block">
+          <div class="res-block-label">Skills</div>
+          <div style="margin-top:.4rem">
+            <span class="skill-chip">Cinematography</span><span class="skill-chip">Visual Storytelling</span><span class="skill-chip">Street Photography</span><span class="skill-chip">Architectural Storytelling</span><span class="skill-chip">Branding &amp; Creative Direction</span><span class="skill-chip">Adobe Premiere Pro</span><span class="skill-chip">DaVinci Resolve</span><span class="skill-chip">After Effects</span><span class="skill-chip">Sound Design</span><span class="skill-chip">Color Grading</span><span class="skill-chip">Photoshop</span><span class="skill-chip">Lightroom</span><span class="skill-chip">Illustrator</span>
+          </div>
+        </div>
+        <a href="#" class="dl-btn">Download CV ↓</a>
+      </aside>
+      <main class="res-main">
+        <div class="res-section">
+          <h3 class="res-section-title">Profile</h3>
+          <p style="font-family:var(--body);font-size:.95rem;line-height:1.85;color:#555">A visual practitioner whose work moves between cinematic storytelling, architectural branding, and documentary-oriented street photography. Trained first in Information Technology, then in Cinematography, my practice has always lived at the edge of disciplines — in the gap between how spaces are built and how they are seen; between what a city looks like and what it means to move through it.</p>
+        </div>
+        <div class="res-section">
+          <h3 class="res-section-title">Experience</h3>
+          <div class="exp-item">
+            <div class="exp-date">Feb 2026 – Present</div>
+            <div class="exp-title">Luxury Brand Communication Lead</div>
+            <div class="exp-company">Atelier Astil · Bangalore, India</div>
+            <ul class="exp-desc">
+              <li>Shape the visual and narrative identity of luxury architectural and interior design projects.</li>
+              <li>Develop cinematic visual narratives that define how the studio's work is perceived beyond the architectural field.</li>
+              <li>Lead content strategy, social media, and audience engagement for luxury residential work.</li>
+            </ul>
+          </div>
+          <div class="exp-item">
+            <div class="exp-date">Jul 2025 – Jan 2026</div>
+            <div class="exp-title">Social Media &amp; Visual Content Intern</div>
+            <div class="exp-company">Atelier Astil · Bangalore, India</div>
+            <ul class="exp-desc">
+              <li>Contributed to architectural branding and visual storytelling for luxury residential projects.</li>
+              <li>Developed short-form cinematic reels and architectural films.</li>
+            </ul>
+          </div>
+          <div class="exp-item">
+            <div class="exp-date">2023 – Present</div>
+            <div class="exp-title">Street Photography &amp; Documentary Image-Making</div>
+            <div class="exp-company">Self-Directed · Chennai &amp; Bangalore</div>
+            <ul class="exp-desc">
+              <li>Sustained practice in documentary-oriented street photography.</li>
+              <li>Executed advanced spatial storytelling cinematography for Spilaio and Casa Sereno.</li>
+              <li>Managed full-cycle post-production: editing, colour grading, and sound design.</li>
+            </ul>
+          </div>
+          <div class="exp-item">
+            <div class="exp-date">2023</div>
+            <div class="exp-title">Cinematography Intern</div>
+            <div class="exp-company">DB Productions · Chennai, India</div>
+            <ul class="exp-desc">
+              <li>Assisted in commercial cinematography — lighting setups, green screen, VFX-oriented production.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="res-section">
+          <h3 class="res-section-title">Education</h3>
+          <div class="exp-item">
+            <div class="exp-date">2025</div>
+            <div class="exp-title">Diploma in Cinematography</div>
+            <div class="exp-company">Loyola College, Chennai</div>
+          </div>
+          <div class="exp-item">
+            <div class="exp-date">2022</div>
+            <div class="exp-title">B.Tech in Information Technology</div>
+            <div class="exp-company">Crescent Institute of Science &amp; Technology · Chennai</div>
+          </div>
+        </div>
+        <div class="res-section">
+          <h3 class="res-section-title">Publication</h3>
+          <div class="exp-item">
+            <div class="exp-date">PhilArchive · 2026</div>
+            <div class="exp-title" style="font-size:.93rem;line-height:1.5">From Unity to Dissolution: A Structural Convergence Between Mainländer's Metaphysics and Thermodynamic Entropy</div>
+            <div class="exp-company"><a href="https://philarchive.org/rec/VPFUTS" target="_blank" style="color:#888;font-size:.8rem">philarchive.org/rec/VPFUTS ↗</a></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<section class="panel" id="contact-panel">
+  <div class="contact-inner">
+    <span class="contact-pre reveal">Let's Collaborate</span>
+    <h2 class="contact-h reveal reveal-d1">Say<br><em>Hello.</em></h2>
+    <a class="contact-email reveal reveal-d2" href="mailto:vijaykowshik3@gmail.com">vijaykowshik3@gmail.com</a>
+    <div class="contact-socials reveal reveal-d3">
+      <a class="contact-social" href="https://instagram.com" target="_blank">Instagram</a>
+      <a class="contact-social" href="https://linkedin.com" target="_blank">LinkedIn</a>
+      <a class="contact-social" href="https://vimeo.com" target="_blank">Vimeo</a>
+    </div>
+    <div class="contact-loc reveal" style="transition-delay:.4s">📍 Chennai, Tamil Nadu, India</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-c">© 2025 Vijay Kowshik. All rights reserved.</span>
+  <span class="footer-logo">VK</span>
+</footer>
+
+<!-- FILM MODAL -->
+<div class="modal" id="film-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">[ Close ]</button>
+    <div class="modal-ey" id="m-ey"></div>
+    <h2 class="modal-title" id="m-title"></h2>
+    <div class="modal-sub" id="m-sub"></div>
+    <img class="modal-img" id="m-img" src="" alt="">
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-roles" id="m-roles"></div>
+    <a class="modal-yt" id="m-yt" href="#" target="_blank" rel="noopener">▶ &nbsp;Watch on YouTube</a>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb">
+  <button class="lb-nav lb-prev" onclick="lbNav(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="lbNav(1)">›</button>
+  <button class="lb-close" onclick="closeLb()">[ Close ]</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap"><div class="lb-cap-title" id="lb-title"></div><div class="lb-cap-sub" id="lb-sub"></div></div>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+(function animR(){
+  const rx=parseFloat(curR.style.left||0),ry=parseFloat(curR.style.top||0);
+  curR.style.left=(rx+(mx-rx)*.13)+'px';
+  curR.style.top=(ry+(my-ry)*.13)+'px';
+  requestAnimationFrame(animR);
+})();
+document.querySelectorAll('a,button,[onclick]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ── PROGRESS BAR ── */
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  prog.style.width=(h>0?(s/h)*100:0)+'%';
+},{passive:true});
+
+/* ── LOADER ── */
+let pct=0;
+const ldBar=document.getElementById('ld-bar'),ldPct=document.getElementById('ld-pct'),loader=document.getElementById('loader');
+const ldInt=setInterval(()=>{
+  pct+=Math.random()*18+6;
+  if(pct>=100){
+    pct=100;clearInterval(ldInt);
+    setTimeout(()=>{loader.classList.add('out');setTimeout(()=>loader.style.display='none',800)},200);
+  }
+  ldBar.style.width=pct+'%';
+  ldPct.textContent=Math.floor(pct)+'%';
+},75);
+
+/* ── NAV SCROLL HIGHLIGHT ── */
+const panels=['hero','about-panel','films-panel','photos-panel','book-panel','pub-panel','resume-panel','contact-panel'];
+const navLinks=document.querySelectorAll('.nav-links a');
+function updateNav(){
+  let current='';
+  panels.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<=window.innerHeight/2)current=id;
+  });
+  navLinks.forEach(a=>{a.classList.toggle('active',a.dataset.target===current)});
+}
+window.addEventListener('scroll',updateNav,{passive:true});
+
+/* ── SMOOTH SCROLL FOR NAV ── */
+navLinks.forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.getElementById(a.dataset.target);
+    if(target)target.scrollIntoView({behavior:'smooth'});
+  });
+});
+document.querySelector('.logo').addEventListener('click',e=>{
+  e.preventDefault();
+  document.getElementById('hero').scrollIntoView({behavior:'smooth'});
+});
+
+/* ── HAMBURGER ── */
+const ham=document.getElementById('ham'),mobNav=document.getElementById('mob-nav');
+ham.addEventListener('click',()=>{ham.classList.toggle('open');mobNav.classList.toggle('open')});
+function closeMob(){ham.classList.remove('open');mobNav.classList.remove('open')}
+document.querySelectorAll('.mob-nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const href=a.getAttribute('href').replace('#','');
+    const el=document.getElementById(href);
+    if(el)el.scrollIntoView({behavior:'smooth'});
+    closeMob();
+  });
+});
+
+/* ── REVEAL ON SCROLL ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── PHOTO GRID ── */
+const photos=[
+  {title:'The Myth',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941246/04_The_Myth_bm26tx.jpg'},
+  {title:'The Gaze of Mythology',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941393/02_The_Gaze_of_Mythology_liel1q.jpg'},
+  {title:'The Dice and Unnoticed',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941421/07_The_Dice_and_Unnoticed_q1aa3y.jpg'},
+  {title:'Kick in the Motion',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941444/12_dcx0u8.jpg'},
+  {title:'The Missing Half',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941421/06_The_Missing_Half_xq5aoa.jpg'},
+  {title:'Between the Gods',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941418/01_Between_Gods_ewkbxs.jpg'},
+  {title:'Beneath the Grace',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941419/02_Beneath_Grace_gjdm1k.jpg'},
+  {title:'Parallel Movement',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941394/01_Parallel_Movement_yafo8d.jpg'},
+  {title:'The Circle',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941395/03_The_Circle_lawkrb.jpg'},
+  {title:'Cinderella',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941419/03_Cinderella_kuskuc.jpg'},
+  {title:'The Companion',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941422/10_the_Parallels_zudjsr.jpg'},
+  {title:'Adjacent Wonder',cat:'Photography',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941423/08_Adjacent_Wonder_eeprxe.jpg'},
+  {title:'Archi',cat:'Architecture',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941640/2_uh8qad.jpg'},
+  {title:'Trance',cat:'Portrait',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941964/01_ifhyvt.jpg'},
+  {title:'Portrait of Balamurugan',cat:'Portrait',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778942012/20260507-DSC04298_aq6xv6.jpg'},
+  {title:'Arjuna',cat:'Portrait',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778942076/09_dc3o4a.jpg'},
+  {title:'Portrait of an Arjuna',cat:'Portrait',img:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778942073/02_zo4dw6.jpg'},
+];
+let curPhoto=0;
+const track=document.getElementById('photo-track');
+photos.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='photo-card';
+  card.innerHTML=`<img src="${p.img}" alt="${p.title}" loading="lazy"><div class="photo-card-overlay"><div class="photo-card-title">${p.title}</div><div class="photo-card-cat">${p.cat}</div></div>`;
+  card.addEventListener('click',()=>openLb(i));
+  track.appendChild(card);
+});
+
+/* ── LIGHTBOX ── */
+const lb=document.getElementById('lb');
+function openLb(i){
+  curPhoto=i;
+  document.getElementById('lb-img').src=photos[i].img;
+  document.getElementById('lb-title').textContent=photos[i].title;
+  document.getElementById('lb-sub').textContent=`${photos[i].cat} · ${i+1} / ${photos.length}`;
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow=''}
+function lbNav(d){curPhoto=(curPhoto+d+photos.length)%photos.length;openLb(curPhoto)}
+
+/* ── FILM MODAL ── */
+const films=[
+  {ey:'Architectural Film · 2025',title:'Spilaio',sub:'Direction · Cinematography · Editing · Color Grade',img:'https://iili.io/fGMpciB.jpg',yt:'https://youtu.be/CQ1N7_YZ5oA',body:`Set within the Pregame Concept Store and Bar, the film approaches architecture as a lived experience rather than a static object. The camera moves slowly through the space, paying attention to texture, proportion, and the quiet transitions between volumes. Arches, surfaces, and shadows are revealed gradually, allowing the atmosphere to unfold without interruption.\n\nThe space is designed by Arpita Sharma, CEO of Atelier Astil. My intention was to translate this language into film — maintaining restraint, continuity, and a sense of calm throughout.\n\nThis film is an attempt to hold architecture in time — to let it breathe, pause, and speak quietly.`,roles:['Direction','Cinematography','Editing','Color Grade']},
+  {ey:'Architectural Film · 2025',title:'Casa Sereno',sub:'Editing · Cinematography · Direction · Post Production',img:'https://iili.io/fGMpaVV.jpg',yt:'https://youtu.be/Af30_dzcsfM',body:`There is no rush in this film. Time stretches, light drifts, and spaces remain unspoken for just long enough. The camera listens more than it looks, allowing the house to reveal itself through silence, warmth, and restraint.\n\nThe architecture is shaped by calm decisions — where materials breathe, daylight lingers, and interiors hold a sense of quiet assurance.\n\nCasa Sereno is not a portrait of a house, but of a state of mind — where architecture rests, and time slows.`,roles:['Editing','Cinematography','Direction','Post Production']},
+  {ey:'Short Film · 2025',title:'Casa Sereno — Nocturne',sub:'Direction · Cinematography · Editing & SFX',img:'https://iili.io/fGMpYoQ.jpg',yt:'https://youtu.be/DYXCu04G_zo',body:`As night settles in, artificial light reshapes the space — drawing out shadows, reflections, and a quieter intimacy. The architecture turns inward, guided by contrast, glow, and controlled darkness rather than openness.\n\nI led the direction, planning, cinematography, editing, and post-production, shaping the film as a slow, deliberate nocturnal study. In this state, the house feels less observed and more lived in — held gently by the night.`,roles:['Direction','Cinematography','Editing & SFX']},
+  {ey:'Diploma Film · 2025',title:'The Three Dot',sub:'Writer · Cinematographer · Editor · Graphic Designer',img:'https://iili.io/fGMyJsV.jpg',yt:'https://youtu.be/LRdYXmMP4o0',body:`The Three Dot is a short film developed as an exercise in restraint and visual clarity. Conceived and executed as writer, cinematographer, editor, and graphic designer, the project explores how narrative can emerge through pacing, framing, and visual rhythm rather than dialogue alone.\n\nThe film reflects an interest in controlled storytelling and end-to-end authorship — every creative decision was taken with intention, from the first frame to the final title card.`,roles:['Writer','Cinematographer','Editor','Graphic Designer']},
+];
+const modal=document.getElementById('film-modal');
+function openModal(i){
+  const f=films[i];
+  document.getElementById('m-ey').textContent=f.ey;
+  document.getElementById('m-title').textContent=f.title;
+  document.getElementById('m-sub').textContent=f.sub;
+  document.getElementById('m-img').src=f.img;
+  document.getElementById('m-body').innerHTML=f.body.split('\n\n').map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('m-roles').innerHTML=f.roles.map(r=>`<span class="modal-role">${r}</span>`).join('');
+  const ytBtn=document.getElementById('m-yt');
+  if(f.yt){ytBtn.href=f.yt;ytBtn.style.display='inline-flex'}else{ytBtn.style.display='none'}
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow=''}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+
+/* ── BOOK GALLERY (left → right, 01–16 in order) ── */
+const bookImgs=[
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941600/01_m8ju8u.jpg',n:'01'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941593/02_xq9rfq.jpg',n:'02'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941591/03_ikw03o.jpg',n:'03'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941598/04_ljysug.jpg',n:'04'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941594/05_lbsyg5.jpg',n:'05'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941600/06_d9hslu.jpg',n:'06'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941628/07_z9hbis.jpg',n:'07'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941609/08_zbvpvi.jpg',n:'08'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941606/09_qucozw.jpg',n:'09'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941625/10_bmyueq.jpg',n:'10'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941616/11_faz7vp.jpg',n:'11'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941621/12_p9qohq.jpg',n:'12'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941614/13_txzzj0.jpg',n:'13'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941616/14_ktngpp.jpg',n:'14'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941622/15_ouqlvg.jpg',n:'15'},
+  {url:'https://res.cloudinary.com/dasy2fbne/image/upload/v1778941621/16_o3pn4x.jpg',n:'16'},
+];
+
+const bookTrack=document.getElementById('book-track');
+let bookCur=0;
+
+// Build all 16 image cards in order
+bookImgs.forEach((img,i)=>{
+  const wrap=document.createElement('div');
+  wrap.className='book-img-wrap';
+  wrap.id='bw'+i;
+  wrap.innerHTML=`<img src="${img.url}" alt="Frame ${img.n}" loading="lazy"><div class="book-num">${img.n} / 16</div>`;
+  bookTrack.appendChild(wrap);
+});
+
+function bookUpdateUI(){
+  document.getElementById('book-prev').disabled=bookCur===0;
+  document.getElementById('book-next').disabled=bookCur===bookImgs.length-1;
+  document.getElementById('book-counter').textContent=
+    (bookCur+1).toString().padStart(2,'0')+' / '+bookImgs.length;
+}
+
+function bookNav(dir){
+  bookCur=Math.max(0,Math.min(bookImgs.length-1,bookCur+dir));
+  const target=document.getElementById('bw'+bookCur);
+  if(target)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+  bookUpdateUI();
+}
+
+// Sync counter when user manually scrolls the track
+bookTrack.addEventListener('scroll',()=>{
+  const w=bookTrack.querySelector('.book-img-wrap');
+  if(!w)return;
+  const idx=Math.round(bookTrack.scrollLeft/w.offsetWidth);
+  bookCur=Math.max(0,Math.min(bookImgs.length-1,idx));
+  bookUpdateUI();
+},{passive:true});
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeLb()}
+});
+</script>
+</body>
+</html>
